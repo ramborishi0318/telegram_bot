@@ -1,22 +1,7 @@
-<p align="center">
-<img src="./assets/logo-3071751.jpg">
-</p>
+
 
 # 🤖️ TeleChat
-
-<p align="center">
-  <a href="https://t.me/+_01cz9tAkUc1YzZl">
-    <img src="https://img.shields.io/badge/Join Telegram Group-blue?&logo=telegram">
-  </a>
-  <a href="https://t.me/chatgpt68_bot">
-    <img src="https://img.shields.io/badge/Telegram Bot-grey?&logo=Probot">
-  </a>
-   <a href="https://hub.docker.com/repository/docker/yym68686/chatgpt">
-    <img src="https://img.shields.io/docker/pulls/yym68686/chatgpt?color=blue" alt="docker pull">
-  </a>
-</p>
-
-ChatGPT Telegram Bot is a powerful Telegram bot that supports OpenAI-compatible large language model APIs. It enables users to have efficient conversations and information searches on Telegram.
+  ChatGPT Telegram Bot is a powerful Telegram bot that supports OpenAI-compatible large language model APIs. It enables users to have efficient conversations and information searches on Telegram.
 
 ## ✨ Features
 
