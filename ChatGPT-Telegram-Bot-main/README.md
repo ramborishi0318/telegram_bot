@@ -4,8 +4,6 @@
 
 # 🤖️ TeleChat
 
-[English](README.md) | [Chinese](README_CN.md)
-
 <p align="center">
   <a href="https://t.me/+_01cz9tAkUc1YzZl">
     <img src="https://img.shields.io/badge/Join Telegram Group-blue?&logo=telegram">
@@ -18,7 +16,7 @@
   </a>
 </p>
 
-ChatGPT Telegram Bot is a powerful Telegram bot that supports OpenAI-compatible large language model APIs. It enables users to have efficient conversations and information searches on Telegram. For support of other models from providers such as Anthropic, Gemini, Vertex AI, Azure, AWS, XAI, Cohere, Groq, Cloudflare, OpenRouter, etc., please use my other project, [uni-api](https://github.com/yym68686/uni-api), to integrate them. This helps reduce maintenance costs. Thank you for your understanding.
+ChatGPT Telegram Bot is a powerful Telegram bot that supports OpenAI-compatible large language model APIs. It enables users to have efficient conversations and information searches on Telegram.
 
 ## ✨ Features
 
@@ -87,40 +85,6 @@ The following is a list of environment variables related to the bot's plugin set
 | run_python_script | Whether to enable the code interpreter plugin. Default is `False`. | No |
 | generate_image | Whether to enable the image generation plugin. Default is `False`. | No |
 | get_time | Whether to enable the date plugin. Default is `False`. | No |
-
-
-## Koyeb Remote Deployment
-
-There are two ways to deploy on Koyeb, one is to use the one-click deployment with the Docker image provided by Koyeb, and the other is to import this repository for deployment. Both methods are free. The first method is simple to deploy but cannot update automatically, while the second method is slightly more complex but can update automatically.
-
-### One-click deployment
-
-Click the button below to automatically deploy using the pre-built Docker image with one click:
-
-[![Deploy to Koyeb](https://www.koyeb.com/static/images/deploy/button.svg)](https://app.koyeb.com/deploy?name=chatgpt&type=docker&image=docker.io%2Fyym68686%2Fchatgpt%3Alatest&instance_type=free&regions=was&instances_min=0&autoscaling_sleep_idle_delay=300&env%5BAPI%5D=&env%5BBASE_URL%5D=&env%5BBOT_TOKEN%5D=&env%5BWEB_HOOK%5D=https%3A%2F%2F%7B%7B+KOYEB_PUBLIC_DOMAIN+%7D%7D%2F)
-
-In the environment variables, fill in BOT_TOKEN, API, BASE_URL, and click the deploy button. WEB_HOOK environment variable can be left as is, and Koyeb will automatically assign a subdomain.
-
-### Repository deployment
-
-1. Fork this repository [Click to fork this repository](https://github.com/yym68686/ChatGPT-Telegram-Bot/fork)
-
-2. When deploying, you need to choose the repository method, set `Run command` to `python3 bot.py`, and set `Exposed ports` to `8080`.
-
-3. [Install pull](https://github.com/apps/pull) to automatically sync this repository.
-
-## Zeabur Remote Deployment
-
-One-click deployment:
-
-[![Deploy on Zeabur](https://zeabur.com/button.svg)](https://zeabur.com/templates/R5JY5O?referralCode=yym68686)
-
-If you need follow-up function updates, the following deployment method is recommended:
-
-- Fork this repository first, then register for [Zeabur](https://zeabur.com). Currently, Zeabur does not support free Docker container deployment. If you need to use Zeabur to deploy the bot for this project, you will need to upgrade to the Developer Plan. Fortunately, Zeabur has introduced their [sponsorship program](https://zeabur.com/docs/billing/sponsor), which offers a one-month Developer Plan to all contributors of this project. If you have features you'd like to enhance, feel free to submit pull requests to this project.
-- Import from your own Github repository.
-- Set the required environment variables, and redeploy.
-- If you need function updates in the follow-up, just synchronize this repository in your own repository and redeploy in Zeabur to get the latest functions.
 
 ## Replit Remote Deployment
 
@@ -485,50 +449,3 @@ The markdown rendering of the message used is another [project](https://github.c
 
 duckduckgo AI: https://github.com/mrgick/duck_chat
 
-## Sponsors
-
-We are grateful for the support from the following sponsors:
-<!-- $300+$380+¥1200+¥300+$30+$25+$20+¥50 -->
-- @fasizhuanqian: 300 USDT
-
-- @ZETA: $380
-
-- @yuerbujin: ¥1200
-
-- @RR5AM: ¥300
-
-- @IKUNONHK: 30 USDT
-
-- @miya0v0: 30 USDT
-
-- [@Zeabur](https://zeabur.com?referralCode=yym68686&utm_source=yym68686&utm_campaign=oss): $25
-
-- @Bill_ZKE: 20 USDT
-
-- @wagon_look: ¥50
-
-<!-- [![Deployed on Zeabur](https://zeabur.com/deployed-on-zeabur-dark.svg)](https://zeabur.com?referralCode=yym68686&utm_source=yym68686&utm_campaign=oss) -->
-
-## How to Sponsor Us
-
-If you would like to support our project, you can sponsor us through the following methods:
-
-1. [PayPal](https://www.paypal.me/yym68686)
-
-2. [USDT-TRC20](https://pb.yym68686.top/~USDT-TRC20), USDT-TRC20 Wallet Address: `TLFbqSv5pDu5he43mVmK1dNx7yBMFeN7d8`
-
-3. [WeChat](https://pb.yym68686.top/~wechat)
-
-4. [Alipay](https://pb.yym68686.top/~alipay)
-
-Thank you for your support!
-
-## Star History
-
-<a href="https://github.com/yym68686/ChatGPT-Telegram-Bot/stargazers">
-        <img width="500" alt="Star History Chart" src="https://api.star-history.com/svg?repos=yym68686/ChatGPT-Telegram-Bot&type=Date">
-</a>
-
-## License
-
-This project is licensed under GPLv3, which means you are free to copy, distribute, and modify the software, as long as all modifications and derivative works are also released under the same license.
