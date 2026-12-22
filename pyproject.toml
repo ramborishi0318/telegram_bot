@@ -1,0 +1,21 @@
+[project]
+name = "telegram-openai-chatbot"
+version = "1.0.0"
+description = "AI-powered Telegram chatbot integrating the Telegram Bot API and OpenAI API."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.50.0",
+    "python-dotenv>=1.0.1",
+    "python-telegram-bot>=21.10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+
