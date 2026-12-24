@@ -23,7 +23,7 @@ from telegram.ext import (
 
 TELEGRAM_MESSAGE_LIMIT = 4096
 DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 DEFAULT_SYSTEM_PROMPT = "You are a helpful, concise AI assistant running inside Telegram."
 
 logging.basicConfig(
