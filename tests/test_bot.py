@@ -1,4 +1,4 @@
-"""Unit tests for the cleaned Telegram OpenAI chatbot."""
+"""Unit tests for the provider-agnostic Telegram AI chatbot."""
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from bot import (
+    DEFAULT_MODEL,
     TELEGRAM_MESSAGE_LIMIT,
     BotConfig,
     ConversationStore,
@@ -35,7 +36,7 @@ def test_split_message_handles_unbroken_token():
 
 
 def test_conversation_store_trims_and_resets():
-    store = ConversationStore(default_model="gpt-4o-mini", max_turns=2)
+    store = ConversationStore(default_model=DEFAULT_MODEL, max_turns=2)
     store.append_turn(1, "q1", "a1")
     store.append_turn(1, "q2", "a2")
     store.append_turn(1, "q3", "a3")
@@ -44,22 +45,22 @@ def test_conversation_store_trims_and_resets():
     assert len(history) == 4
     assert [m["content"] for m in history] == ["q2", "a2", "q3", "a3"]
 
-    store.set_model(1, "gpt-4.1")
-    assert store.get_model(1) == "gpt-4.1"
+    store.set_model(1, "openai/gpt-oss-120b")
+    assert store.get_model(1) == "openai/gpt-oss-120b"
 
     store.reset(1)
     assert store.get_history(1) == []
 
 
 @pytest.mark.asyncio
-async def test_handle_message_calls_openai_and_replies():
-    mock_choice = SimpleNamespace(message=SimpleNamespace(content="Hello from OpenAI!"))
+async def test_handle_message_calls_llm_and_replies():
+    mock_choice = SimpleNamespace(message=SimpleNamespace(content="Hello from Groq!"))
     mock_client = MagicMock()
     mock_client.chat.completions.create = AsyncMock(
         return_value=SimpleNamespace(choices=[mock_choice])
     )
 
-    cfg = BotConfig(telegram_token="test-token", openai_api_key="test-key")
+    cfg = BotConfig(telegram_token="test-token", llm_api_key="test-key")
     chatbot = TelegramChatbot(cfg, client=mock_client)
 
     message = SimpleNamespace(text="Hi bot", reply_text=AsyncMock())
@@ -73,5 +74,5 @@ async def test_handle_message_calls_openai_and_replies():
 
     context.bot.send_chat_action.assert_awaited_once()
     mock_client.chat.completions.create.assert_awaited_once()
-    message.reply_text.assert_awaited_once_with("Hello from OpenAI!")
+    message.reply_text.assert_awaited_once_with("Hello from Groq!")
     assert len(chatbot.store.get_history(42)) == 2

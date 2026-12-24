@@ -1,22 +1,23 @@
-# Telegram AI Chatbot (OpenAI API)
+# Telegram AI Chatbot
 
-An asynchronous Telegram chatbot built with Python that connects the **Telegram Bot API** (`python-telegram-bot`) with the **OpenAI API** (`openai`) for real-time conversational responses.
+An asynchronous Python Telegram chatbot integrating the **Telegram Bot API** (`python-telegram-bot`) with any **OpenAI-compatible LLM REST API** (configured by default for **Groq's** fast free tier, and easily switchable to Google Gemini, OpenRouter, or OpenAI via environment variables).
 
 ## Features
 
-- **Per-Chat Context Memory:** Maintains bounded conversation history per Telegram chat (`MAX_HISTORY_TURNS`), isolated across users/chats.
+- **Provider-Agnostic LLM Backend:** Works out of the box with Groq (`https://api.groq.com/openai/v1`), Google Gemini, OpenRouter, or OpenAI by changing `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL`.
+- **Per-Chat Context Memory:** Maintains bounded conversation history per Telegram chat (`MAX_HISTORY_TURNS`), isolated across chats.
 - **Slash Commands:**
   - `/start` — Welcome message and quick usage overview
   - `/help` — List available commands and current active model
   - `/reset` — Clear conversation history for the current chat
-  - `/model [name]` — View or switch the active OpenAI model for the current chat
+  - `/model [name]` — View or switch the active model for the current chat
 - **Telegram Limit Handling:** Automatically splits replies exceeding Telegram's 4,096-character limit on clean paragraph/line boundaries.
 - **Typing Feedback & Error Guarding:** Sends `typing` chat actions during generation and handles API or rate-limit errors cleanly.
 
 ## Project Structure
 
 ```text
-├── bot.py             # Telegram bot handlers, OpenAI integration, and state store
+├── bot.py             # Telegram bot handlers, provider-agnostic LLM client, and state store
 ├── tests/
 │   └── test_bot.py    # Unit tests for splitting, history store, and mocked handlers
 ├── .env.example       # Environment variable template
@@ -34,7 +35,7 @@ An asynchronous Telegram chatbot built with Python that connects the **Telegram 
 
    Fill in:
    - `TELEGRAM_BOT_TOKEN` from [@BotFather](https://t.me/BotFather)
-   - `OPENAI_API_KEY` from your OpenAI dashboard
+   - `LLM_API_KEY` from [Groq Console](https://console.groq.com) (free tier) or another OpenAI-compatible provider
 
 2. **Install dependencies & run:**
 

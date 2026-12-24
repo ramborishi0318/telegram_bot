@@ -1,4 +1,4 @@
-"""Telegram chatbot integrating the Telegram Bot API and OpenAI API."""
+"""Telegram AI chatbot integrating the Telegram Bot API with any OpenAI-compatible LLM API (Groq default)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,8 @@ from telegram.ext import (
 )
 
 TELEGRAM_MESSAGE_LIMIT = 4096
-DEFAULT_MODEL = "gpt-4o-mini"
+DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_MODEL = "llama-3.3-70b-versatile"
 DEFAULT_SYSTEM_PROMPT = "You are a helpful, concise AI assistant running inside Telegram."
 
 logging.basicConfig(
@@ -37,8 +38,8 @@ class BotConfig:
     """Runtime configuration loaded from environment variables."""
 
     telegram_token: str
-    openai_api_key: str
-    openai_base_url: str | None = None
+    llm_api_key: str
+    llm_base_url: str = DEFAULT_BASE_URL
     default_model: str = DEFAULT_MODEL
     max_history_turns: int = 10
     system_prompt: str = DEFAULT_SYSTEM_PROMPT
@@ -47,21 +48,21 @@ class BotConfig:
     def from_env(cls) -> BotConfig:
         load_dotenv()
         telegram_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-        openai_api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        llm_api_key = os.getenv("LLM_API_KEY", "").strip()
         if not telegram_token:
             raise ValueError("Missing TELEGRAM_BOT_TOKEN in environment or .env file.")
-        if not openai_api_key:
-            raise ValueError("Missing OPENAI_API_KEY in environment or .env file.")
+        if not llm_api_key:
+            raise ValueError("Missing LLM_API_KEY in environment or .env file.")
 
         max_turns_raw = os.getenv("MAX_HISTORY_TURNS", "10").strip()
         max_history_turns = max(1, int(max_turns_raw)) if max_turns_raw.isdigit() else 10
-        base_url = os.getenv("OPENAI_BASE_URL", "").strip() or None
+        base_url = os.getenv("LLM_BASE_URL", DEFAULT_BASE_URL).strip() or DEFAULT_BASE_URL
 
         return cls(
             telegram_token=telegram_token,
-            openai_api_key=openai_api_key,
-            openai_base_url=base_url,
-            default_model=os.getenv("OPENAI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
+            llm_api_key=llm_api_key,
+            llm_base_url=base_url,
+            default_model=os.getenv("LLM_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
             max_history_turns=max_history_turns,
             system_prompt=os.getenv("SYSTEM_PROMPT", DEFAULT_SYSTEM_PROMPT).strip()
             or DEFAULT_SYSTEM_PROMPT,
@@ -130,7 +131,7 @@ async def generate_reply(
     history: list[dict[str, str]],
     user_text: str,
 ) -> str:
-    """Call OpenAI Chat Completions with system prompt and prior chat history."""
+    """Call an OpenAI-compatible chat completions endpoint with conversation history."""
     messages = [
         {"role": "system", "content": system_prompt},
         *history,
@@ -142,13 +143,13 @@ async def generate_reply(
 
 
 class TelegramChatbot:
-    """Telegram update handlers wired to OpenAI completion generation."""
+    """Telegram update handlers wired to an OpenAI-compatible LLM backend."""
 
     def __init__(self, config: BotConfig, client: AsyncOpenAI | None = None) -> None:
         self.config = config
         self.client = client or AsyncOpenAI(
-            api_key=config.openai_api_key,
-            base_url=config.openai_base_url,
+            api_key=config.llm_api_key,
+            base_url=config.llm_base_url,
         )
         self.store = ConversationStore(
             default_model=config.default_model,
@@ -159,7 +160,7 @@ class TelegramChatbot:
         if not update.effective_message:
             return
         await update.effective_message.reply_text(
-            "Hi! I'm your AI Telegram assistant powered by OpenAI.\n"
+            "Hi! I'm your AI Telegram assistant.\n"
             "Send any message to start chatting, or use /help to see commands."
         )
 
@@ -172,7 +173,7 @@ class TelegramChatbot:
             f"/start — Start the bot\n"
             f"/help — Show commands & active model\n"
             f"/reset — Clear conversation history\n"
-            f"/model <name> — Switch OpenAI model (current: {active_model})"
+            f"/model <name> — Switch LLM model (current: {active_model})"
         )
 
     async def reset_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -187,7 +188,7 @@ class TelegramChatbot:
         chat_id = update.effective_chat.id
         if not context.args:
             await update.effective_message.reply_text(
-                f"Active model: {self.store.get_model(chat_id)}\nUsage: /model gpt-4o-mini"
+                f"Active model: {self.store.get_model(chat_id)}\nUsage: /model {DEFAULT_MODEL}"
             )
             return
 
@@ -218,11 +219,11 @@ class TelegramChatbot:
                 user_text=user_text,
             )
         except RateLimitError:
-            await message.reply_text("OpenAI rate limit reached. Please wait a moment and try again.")
+            await message.reply_text("LLM rate limit reached. Please wait a moment and try again.")
             return
         except APIError as exc:
-            logger.exception("OpenAI API error")
-            await message.reply_text(f"OpenAI API error: {exc.message}")
+            logger.exception("LLM API error")
+            await message.reply_text(f"LLM API error: {exc.message}")
             return
         except Exception:
             logger.exception("Unexpected failure while handling message")
@@ -244,7 +245,7 @@ class TelegramChatbot:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the OpenAI Telegram chatbot.")
+    parser = argparse.ArgumentParser(description="Run the AI Telegram chatbot.")
     parser.add_argument(
         "--check",
         action="store_true",
@@ -254,11 +255,20 @@ def main() -> None:
 
     config = BotConfig.from_env()
     if args.check:
-        logger.info("Configuration verified (model=%s, max_turns=%d).", config.default_model, config.max_history_turns)
+        logger.info(
+            "Configuration verified (base_url=%s, model=%s, max_turns=%d).",
+            config.llm_base_url,
+            config.default_model,
+            config.max_history_turns,
+        )
         return
 
     bot = TelegramChatbot(config)
-    logger.info("Starting Telegram bot polling (model=%s)...", config.default_model)
+    logger.info(
+        "Starting Telegram bot polling (base_url=%s, model=%s)...",
+        config.llm_base_url,
+        config.default_model,
+    )
     bot.build_application().run_polling()
 
 
